@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "solar-panel-suitability"
-version = "0.1.1"
+version = "0.1.2"
 description = "A geospatial analysis toolkit for identifying optimal rooftops for solar panel installation"
 authors = ["Mo Anwar <mohammadanwarx99@gmail.com>"]
 license = "MIT"

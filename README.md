@@ -198,25 +198,36 @@ The notebooks import `solar_panel_suitability`, so the package must be installed
 
 ### Using the library
 
-Each module is imported from the `solar_panel_suitability` package:
+Import the package once and call every function directly from it:
 
 ```python
+import solar_panel_suitability as sps
+
+# Download building footprints for an area of Amsterdam (bbox in WGS84)
+aoi = (4.89, 52.37, 4.90, 52.375)
+buildings = sps.fetch_pdok_buildings(aoi, output_path="buildings.geojson")
+print(len(buildings), "buildings")
+```
+
+Score a single roof:
+
+```python
+import solar_panel_suitability as sps
 from shapely.geometry import Polygon
-from solar_panel_suitability.geometry import calculate_roof_area, calculate_roof_orientation
-from solar_panel_suitability.solar import calculate_solar_potential
-from solar_panel_suitability.ranking import calculate_suitability_score, classify_building_suitability
 
 roof = Polygon([(0, 0), (20, 0), (20, 10), (0, 10)])   # footprint in metres (projected CRS)
-area = calculate_roof_area(roof)
-orientation = calculate_roof_orientation(roof)
-energy = calculate_solar_potential(area=area, irradiance=1000, efficiency=0.18, shading_factor=0.1)
-score = calculate_suitability_score(area, energy, shading_factor=0.1, orientation=orientation)
+area = sps.calculate_roof_area(roof)
+orientation = sps.calculate_roof_orientation(roof)
+energy = sps.calculate_solar_potential(area=area, irradiance=1000, efficiency=0.18, shading_factor=0.1)
+score = sps.calculate_suitability_score(area, energy, shading_factor=0.1, orientation=orientation)
 
-print(f"{area:.0f} m2 | {energy:.0f} kWh/yr | score {score:.1f} | {classify_building_suitability(score)}")
+print(f"{area:.0f} m2 | {energy:.0f} kWh/yr | score {score:.1f} | {sps.classify_building_suitability(score)}")
 # 200 m2 | 32400 kWh/yr | score 61.9 | Good
 ```
 
-Available modules:
+You can also import from a specific module, e.g. `from solar_panel_suitability.ranking import rank_buildings`. Run `help(sps)` or `dir(sps)` to see everything that's available.
+
+Functions by module (all also available directly as `sps.<name>`):
 
 | Module | Main contents |
 |---|---|
@@ -283,15 +294,7 @@ jupyter notebook
 
 ### Using Python Scripts
 
-The modules can also be used in your own scripts (see [Using the library](#using-the-library)). For example, to download real building footprints for an area of Amsterdam:
-
-```python
-from solar_panel_suitability.data_acquisition import fetch_pdok_buildings
-
-# bbox in WGS84: (min_lon, min_lat, max_lon, max_lat)
-buildings = fetch_pdok_buildings((4.89, 52.37, 4.90, 52.375), output_path="buildings.geojson")
-print(len(buildings), "buildings")
-```
+The library can also be used in your own scripts. See [Using the library](#using-the-library) for examples.
 
 **Run Tests** (from a source install):
 ```bash
