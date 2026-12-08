@@ -6,7 +6,7 @@ import pytest
 import numpy as np
 import geopandas as gpd
 from shapely.geometry import Polygon, Point
-from src.shading import (
+from solar_panel_suitability.shading import (
     calculate_shadow_length,
     calculate_shading_factor,
     find_nearby_buildings

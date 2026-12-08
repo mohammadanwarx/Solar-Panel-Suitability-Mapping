@@ -209,7 +209,7 @@ def create_interactive_folium_map(
     
     # Limit features for performance
     if len(buildings_for_map) > max_features:
-        print(f"⚠️  Dataset has {len(buildings_for_map)} buildings. Sampling top {max_features} by {column} for performance.")
+        print(f"[WARN]️  Dataset has {len(buildings_for_map)} buildings. Sampling top {max_features} by {column} for performance.")
         buildings_for_map = buildings_for_map.nlargest(max_features, column)
     
     # Get map center using bounds (better for geographic coordinates)
@@ -240,7 +240,7 @@ def create_interactive_folium_map(
             legend_name=column.replace('_', ' ').title()
         ).add_to(m)
         
-        print(f"✓ Rendered {len(buildings_for_map)} buildings efficiently using Choropleth")
+        print(f"[OK] Rendered {len(buildings_for_map)} buildings efficiently using Choropleth")
     except Exception as e:
         print(f"Warning: Choropleth failed ({e}), falling back to GeoJson...")
         # Fallback: add as single GeoJson layer (still much faster than loop)
@@ -937,7 +937,7 @@ if __name__ == "__main__":
         print("=" * 70)
         
         if not data_path.exists():
-            print(f"\n⚠️  Skipping {dataset_name}: File not found")
+            print(f"\n[WARN]️  Skipping {dataset_name}: File not found")
             print(f"   Expected: {data_path}")
             continue
         
@@ -946,30 +946,30 @@ if __name__ == "__main__":
             print(f"\n📂 Loading data from: {data_path}")
             buildings = gpd.read_file(data_path)
             
-            print(f"✓ Loaded {len(buildings)} buildings")
-            print(f"✓ CRS: {buildings.crs}")
-            print(f"✓ Columns: {', '.join(buildings.columns[:8])}...")
+            print(f"[OK] Loaded {len(buildings)} buildings")
+            print(f"[OK] CRS: {buildings.crs}")
+            print(f"[OK] Columns: {', '.join(buildings.columns[:8])}...")
             
             # Normalize column names to handle different naming conventions
             # Create mapping from alternate names to standard names
             if 'solar_energy_kwh_year' in buildings.columns and 'energy_potential' not in buildings.columns:
                 buildings = buildings.rename(columns={'solar_energy_kwh_year': 'energy_potential'})
-                print("   ✓ Normalized: solar_energy_kwh_year → energy_potential")
+                print("   [OK] Normalized: solar_energy_kwh_year → energy_potential")
             
             if 'roof_area_m2' in buildings.columns and 'roof_area' not in buildings.columns:
                 buildings = buildings.rename(columns={'roof_area_m2': 'roof_area'})
-                print("   ✓ Normalized: roof_area_m2 → roof_area")
+                print("   [OK] Normalized: roof_area_m2 → roof_area")
             
             if 'roof_orientation_deg' in buildings.columns and 'orientation' not in buildings.columns:
                 buildings = buildings.rename(columns={'roof_orientation_deg': 'orientation'})
-                print("   ✓ Normalized: roof_orientation_deg → orientation")
+                print("   [OK] Normalized: roof_orientation_deg → orientation")
             
             # Check for required columns
             required_cols = ['suitability_score']
             missing_cols = [col for col in required_cols if col not in buildings.columns]
             
             if missing_cols:
-                print(f"\n⚠️  Warning: Missing columns: {missing_cols}")
+                print(f"\n[WARN]️  Warning: Missing columns: {missing_cols}")
                 print("   Some visualizations may not work correctly.")
             
             # Generate all visualizations
@@ -984,7 +984,7 @@ if __name__ == "__main__":
                 suitability_column='suitability_score',
                 output_path=str(MAPS_DIR / f"suitability_map{suffix}.png")
             )
-            print(f"   ✓ Saved: {MAPS_DIR / f'suitability_map{suffix}.png'}")
+            print(f"   [OK] Saved: {MAPS_DIR / f'suitability_map{suffix}.png'}")
             
             # 2. Solar potential choropleth
             if 'energy_potential' in buildings.columns:
@@ -998,7 +998,7 @@ if __name__ == "__main__":
                     figsize=(14, 12),
                     dark_theme=True
                 )
-                print(f"   ✓ Saved: {MAPS_DIR / f'solar_potential_choropleth{suffix}.png'}")
+                print(f"   [OK] Saved: {MAPS_DIR / f'solar_potential_choropleth{suffix}.png'}")
             else:
                 print("\n2️⃣  Skipping solar potential choropleth (column not found)")
             
@@ -1012,7 +1012,7 @@ if __name__ == "__main__":
                     zoom_start=zoom,
                     tiles='Esri.WorldImagery'
                 )
-                print(f"   ✓ Saved: {MAPS_DIR / f'solar_interactive_map{suffix}.html'}")
+                print(f"   [OK] Saved: {MAPS_DIR / f'solar_interactive_map{suffix}.html'}")
             else:
                 if not FOLIUM_AVAILABLE:
                     print("\n3️⃣  Skipping interactive map (folium not installed)")
@@ -1026,7 +1026,7 @@ if __name__ == "__main__":
                 suitability_column='suitability_score',
                 output_path=str(FIGURES_DIR / f"statistical_summary{suffix}.png")
             )
-            print(f"   ✓ Saved: {FIGURES_DIR / f'statistical_summary{suffix}.png'}")
+            print(f"   [OK] Saved: {FIGURES_DIR / f'statistical_summary{suffix}.png'}")
             
             # 5. Pairwise analysis
             if 'energy_potential' in buildings.columns:
@@ -1037,7 +1037,7 @@ if __name__ == "__main__":
                     output_path=str(FIGURES_DIR / f"pairwise_analysis{suffix}.png"),
                     hue_column='suitability_class' if 'suitability_class' in buildings.columns else None
                 )
-                print(f"   ✓ Saved: {FIGURES_DIR / f'pairwise_analysis{suffix}.png'}")
+                print(f"   [OK] Saved: {FIGURES_DIR / f'pairwise_analysis{suffix}.png'}")
             else:
                 print("\n5️⃣  Skipping pairwise analysis (energy_potential column not found)")
             
@@ -1049,7 +1049,7 @@ if __name__ == "__main__":
                 top_n=min(top_n, len(buildings)),
                 output_path=str(FIGURES_DIR / f"top_{top_n}_buildings{suffix}.png")
             )
-            print(f"   ✓ Saved: {FIGURES_DIR / f'top_{top_n}_buildings{suffix}.png'}")
+            print(f"   [OK] Saved: {FIGURES_DIR / f'top_{top_n}_buildings{suffix}.png'}")
             
             # 8. Top N buildings interactive map
             if FOLIUM_AVAILABLE and 'energy_potential' in buildings.columns:
@@ -1061,7 +1061,7 @@ if __name__ == "__main__":
                     output_path=str(MAPS_DIR / f"top_{top_n}_buildings{suffix}.html"),
                     zoom_start=zoom
                 )
-                print(f"   ✓ Saved: {MAPS_DIR / f'top_{top_n}_buildings{suffix}.html'}")
+                print(f"   [OK] Saved: {MAPS_DIR / f'top_{top_n}_buildings{suffix}.html'}")
             else:
                 print(f"\n8️⃣  Skipping top {top_n} buildings map")
             
@@ -1093,7 +1093,7 @@ if __name__ == "__main__":
             csv_path = REPORTS_DIR / f"top_{top_n}_priority_buildings{suffix}.csv"
             top_buildings_data = top_buildings[report_cols].copy()
             top_buildings_data.to_csv(csv_path, index=False)
-            print(f"   ✓ Saved: {csv_path}")
+            print(f"   [OK] Saved: {csv_path}")
             
             # 10. Generate JSON summary report
             print("\n🔟  Generating JSON summary report...")
@@ -1102,7 +1102,7 @@ if __name__ == "__main__":
                 suitability_column='suitability_score',
                 output_path=str(REPORTS_DIR / f"summary_report{suffix}.json")
             )
-            print(f"   ✓ Saved: {REPORTS_DIR / f'summary_report{suffix}.json'}")
+            print(f"   [OK] Saved: {REPORTS_DIR / f'summary_report{suffix}.json'}")
             
             # Dataset summary
             print(f"\n{'─' * 70}")

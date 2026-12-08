@@ -356,7 +356,7 @@ class BuildingGeometryProcessor:
         if 'h_dak_max' in self.buildings_gdf.columns:
             self.buildings_gdf['building_height_m'] = self.buildings_gdf['h_dak_max']
         
-        print(f"✓ Computed properties for {len(self.buildings_gdf)} buildings")
+        print(f"[OK] Computed properties for {len(self.buildings_gdf)} buildings")
         return self.buildings_gdf
     
     def interpolate_solar_values(self, method: str = 'linear') -> gpd.GeoDataFrame:
@@ -402,7 +402,7 @@ class BuildingGeometryProcessor:
         # Simplified: irradiance ≈ E_y (since E_y already accounts for typical conditions)
         self.buildings_gdf['solar_irradiance'] = solar_values
         
-        print(f"✓ Interpolated solar values for {len(self.buildings_gdf)} buildings")
+        print(f"[OK] Interpolated solar values for {len(self.buildings_gdf)} buildings")
         print(f"  Mean solar energy: {np.mean(solar_values):.1f} kWh/year")
         print(f"  Range: {np.min(solar_values):.1f} - {np.max(solar_values):.1f} kWh/year")
         
@@ -435,7 +435,7 @@ class BuildingGeometryProcessor:
         # Save if output path provided
         if output_path:
             self.buildings_gdf.to_file(output_path, driver="GeoJSON")
-            print(f"✓ Saved processed buildings to {output_path}")
+            print(f"[OK] Saved processed buildings to {output_path}")
         
         print("=" * 70)
         print("PROCESSING COMPLETE")
@@ -500,7 +500,7 @@ if __name__ == "__main__":
     print(f"  Average solar energy: {stats['avg_solar_energy_kwh']:.1f} kWh/year")
     print(f"  Total solar potential: {stats['total_solar_potential_kwh']:,.0f} kWh/year")
     
-    print("\n✓ Full data processed! Output saved to data/processed_buildings.json")
+    print("\n[OK] Full data processed! Output saved to data/processed_buildings.json")
     print("  This file can be downloaded directly from the repository.")
     """
     
@@ -531,4 +531,4 @@ if __name__ == "__main__":
     print(f"  Average solar energy: {stats['avg_solar_energy_kwh']:.1f} kWh/year")
     print(f"  Total solar potential: {stats['total_solar_potential_kwh']:,.0f} kWh/year")
     
-    print("\n✓ Test data processed! Use processed_test_buildings.json for development.")
+    print("\n[OK] Test data processed! Use processed_test_buildings.json for development.")

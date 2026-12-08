@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "solar-panel-suitability"
-version = "0.1.0"
+version = "0.1.1"
 description = "A geospatial analysis toolkit for identifying optimal rooftops for solar panel installation"
 authors = ["Mo Anwar <mohammadanwarx99@gmail.com>"]
 license = "MIT"
@@ -25,7 +25,7 @@ classifiers = [
 ]
 
 # src-layout: makes the src folder importable
-packages = [{include = "src"}]
+packages = [{include = "solar_panel_suitability", from = "src"}]
 
 [tool.poetry.dependencies]
 python = ">=3.8,<4.0"
@@ -51,7 +51,7 @@ ipykernel = ">=6.25.0"
 jupyter = ">=1.0.0"
 
 [tool.poetry.scripts]
-solar-api = "src.api:main"
+solar-api = "solar_panel_suitability.api:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -64,5 +64,5 @@ line-length = 100
 target-version = ['py38', 'py39', 'py310', 'py311']
 
 [tool.coverage.run]
-source = ["src"]
+source = ["solar_panel_suitability"]
 omit = ["*/tests/*", "*/test_*.py"]

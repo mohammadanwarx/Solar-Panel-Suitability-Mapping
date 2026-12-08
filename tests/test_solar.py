@@ -4,7 +4,7 @@ Unit tests for solar energy calculations.
 
 import pytest
 import numpy as np
-from src.solar import (
+from solar_panel_suitability.solar import (
     calculate_solar_potential,
     calculate_roi,
     calculate_payback_period

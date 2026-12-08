@@ -7,7 +7,7 @@ import geopandas as gpd
 from shapely.geometry import box, Point
 import json
 from unittest.mock import patch, Mock, MagicMock
-from src.data_acquisition import (
+from solar_panel_suitability.data_acquisition import (
     fetch_pdok_buildings,
     PVGISPVCalcClient
 )
@@ -62,7 +62,7 @@ def test_fetch_pdok_buildings_with_geodataframe():
     assert buildings.crs.to_string() == "EPSG:28992"
 
 
-@patch('src.data_acquisition.requests.get')
+@patch('solar_panel_suitability.data_acquisition.requests.get')
 def test_fetch_pdok_buildings_api_error(mock_get):
     """Test handling of API errors."""
     # Mock a failed HTTP request
@@ -98,7 +98,7 @@ def test_pvgis_client_default_params():
     assert client.timeout == 30
 
 
-@patch('src.data_acquisition.requests.get')
+@patch('solar_panel_suitability.data_acquisition.requests.get')
 def test_pvgis_fetch_point(mock_get):
     """Test PVGIS single point fetching with mocked response."""
     # Mock successful API response
@@ -124,7 +124,7 @@ def test_pvgis_fetch_point(mock_get):
     assert result['outputs']['totals']['fixed']['E_y'] == 1050.5
 
 
-@patch('src.data_acquisition.requests.get')
+@patch('solar_panel_suitability.data_acquisition.requests.get')
 def test_pvgis_fetch_bbox_geojson(mock_get):
     """Test PVGIS bbox fetching returns valid GeoJSON."""
     # Mock successful API response
@@ -159,7 +159,7 @@ def test_pvgis_fetch_bbox_geojson(mock_get):
     assert feature['properties']['source'] == 'PVGIS PVcalc'
 
 
-@patch('src.data_acquisition.requests.get')
+@patch('solar_panel_suitability.data_acquisition.requests.get')
 def test_pvgis_api_error_handling(mock_get):
     """Test PVGIS API error handling."""
     # Mock failed HTTP request

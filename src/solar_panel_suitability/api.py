@@ -36,13 +36,13 @@ def load_buildings_data():
         if data_file.exists():
             try:
                 buildings_data = gpd.read_file(data_file)
-                print(f"✓ Loaded {len(buildings_data)} buildings from {data_file}")
+                print(f"[OK] Loaded {len(buildings_data)} buildings from {data_file}")
                 return True
             except Exception as e:
-                print(f"✗ Failed to load {data_file}: {e}")
+                print(f"[FAIL] Failed to load {data_file}: {e}")
                 continue
     
-    print("⚠ No buildings data found. API will return empty results.")
+    print("[WARN] No buildings data found. API will return empty results.")
     buildings_data = gpd.GeoDataFrame()
     return False
 
@@ -127,17 +127,22 @@ def get_buildings():
     # Filter data
     filtered = buildings_data.copy()
     
-    if min_score is not None and 'suitability_score' in filtered.columns:
-        filtered = filtered[filtered['suitability_score'] >= min_score]
+    # Map old column names to actual column names
+    score_col = 'suitability_score' if 'suitability_score' in filtered.columns else None
+    area_col = 'roof_area_m2'
+    energy_col = 'solar_potential_kwh' if 'solar_potential_kwh' in filtered.columns else 'solar_energy_kwh_year'
     
-    if max_score is not None and 'suitability_score' in filtered.columns:
-        filtered = filtered[filtered['suitability_score'] <= max_score]
+    if min_score is not None and score_col:
+        filtered = filtered[filtered[score_col] >= min_score]
     
-    if min_area is not None and 'roof_area_m2' in filtered.columns:
-        filtered = filtered[filtered['roof_area_m2'] >= min_area]
+    if max_score is not None and score_col:
+        filtered = filtered[filtered[score_col] <= max_score]
     
-    if min_energy is not None and 'solar_potential_kwh' in filtered.columns:
-        filtered = filtered[filtered['solar_potential_kwh'] >= min_energy]
+    if min_area is not None and area_col in filtered.columns:
+        filtered = filtered[filtered[area_col] >= min_area]
+    
+    if min_energy is not None and energy_col in filtered.columns:
+        filtered = filtered[filtered[energy_col] >= min_energy]
     
     if category and 'category' in filtered.columns:
         filtered = filtered[filtered['category'] == category]
@@ -240,18 +245,22 @@ def get_building_suitability(building_id: str):
     if building is None:
         return jsonify({"error": f"Building {building_id} not found"}), 404
     
-    # Extract suitability metrics
+    # Extract suitability metrics with fallbacks for actual data structure
     suitability = {
         "building_id": building_id,
         "suitability_score": float(building.get('suitability_score', 0)),
         "category": str(building.get('category', 'Unknown')),
-        "energy_potential_kwh": float(building.get('solar_potential_kwh', 0)),
+        "energy_potential_kwh": float(building.get('solar_potential_kwh', building.get('solar_energy_kwh_year', 0))),
         "roof_area_m2": float(building.get('roof_area_m2', 0)),
         "solar_irradiance": float(building.get('solar_irradiance', 0)),
         "shading_factor": float(building.get('shading_factor', 0)),
         "roof_orientation_deg": float(building.get('roof_orientation_deg', 0)),
         "annual_savings_eur": float(building.get('annual_savings_eur', 0)),
-        "payback_period_years": float(building.get('payback_period_years', 0))
+        "payback_period_years": float(building.get('payback_period_years', 0)),
+        # Add actual available fields
+        "building_height_max": float(building.get('b3_h_max', 0)),
+        "roof_type": str(building.get('b3_dak_type', 'unknown')),
+        "building_year": int(building.get('oorspronkelijkbouwjaar', 0)) if building.get('oorspronkelijkbouwjaar') else None
     }
     
     return jsonify(suitability)
@@ -314,14 +323,18 @@ def get_priority_list():
     # Convert to list
     results = []
     for i, (idx, row) in enumerate(top_buildings.iterrows(), start=1):
+        # Use fallback column names
+        energy_col = 'solar_potential_kwh' if 'solar_potential_kwh' in row else 'solar_energy_kwh_year'
+        
         building = {
             "rank": int(row.get('rank', i)),
-            "building_id": str(row.get('building_id', idx)),
+            "building_id": str(row.get('identificatie', row.get('building_id', idx))),
             "suitability_score": float(row.get('suitability_score', 0)),
             "category": str(row.get('category', 'Unknown')),
             "roof_area_m2": float(row.get('roof_area_m2', 0)),
-            "energy_potential_kwh": float(row.get('solar_potential_kwh', 0)),
-            "payback_years": float(row.get('payback_period_years', 0))
+            "energy_potential_kwh": float(row.get(energy_col, 0)),
+            "payback_years": float(row.get('payback_period_years', 0)),
+            "roof_type": str(row.get('b3_dak_type', 'unknown'))
         }
         
         # Add centroid
@@ -351,18 +364,38 @@ def get_statistics():
     }
     
     # Calculate statistics for numeric columns
-    numeric_cols = ['suitability_score', 'roof_area_m2', 'solar_potential_kwh', 
-                    'solar_irradiance', 'shading_factor', 'payback_period_years']
+    # Use actual columns that exist in the data
+    numeric_cols = []
+    potential_cols = {
+        'suitability_score': 'suitability_score',
+        'roof_area_m2': 'roof_area_m2', 
+        'solar_potential_kwh': ['solar_potential_kwh', 'solar_energy_kwh_year'],
+        'solar_irradiance': 'solar_irradiance',
+        'shading_factor': 'shading_factor',
+        'roof_orientation_deg': 'roof_orientation_deg',
+        'building_height': 'b3_h_max',
+        'payback_period_years': 'payback_period_years'
+    }
     
-    for col in numeric_cols:
-        if col in buildings_data.columns:
-            stats[col] = {
-                "mean": float(buildings_data[col].mean()),
-                "median": float(buildings_data[col].median()),
-                "min": float(buildings_data[col].min()),
-                "max": float(buildings_data[col].max()),
-                "std": float(buildings_data[col].std())
-            }
+    for key, col_names in potential_cols.items():
+        if isinstance(col_names, list):
+            # Try multiple column names
+            for col_name in col_names:
+                if col_name in buildings_data.columns:
+                    numeric_cols.append((key, col_name))
+                    break
+        else:
+            if col_names in buildings_data.columns:
+                numeric_cols.append((key, col_names))
+    
+    for display_name, col in numeric_cols:
+        stats[display_name] = {
+            "mean": float(buildings_data[col].mean()),
+            "median": float(buildings_data[col].median()),
+            "min": float(buildings_data[col].min()),
+            "max": float(buildings_data[col].max()),
+            "std": float(buildings_data[col].std())
+        }
     
     # Category distribution
     if 'category' in buildings_data.columns:

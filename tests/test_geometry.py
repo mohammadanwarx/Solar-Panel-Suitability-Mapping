@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from shapely.geometry import Polygon, MultiPolygon, Point
 import geopandas as gpd
-from src.geometry import (
+from solar_panel_suitability.geometry import (
     calculate_roof_area,
     calculate_roof_orientation,
     calculate_roof_slope,

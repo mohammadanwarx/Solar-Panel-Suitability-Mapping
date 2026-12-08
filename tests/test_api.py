@@ -3,7 +3,7 @@ Unit tests for REST API endpoints.
 """
 
 import pytest
-from src.api import app
+from solar_panel_suitability.api import app
 
 
 @pytest.fixture

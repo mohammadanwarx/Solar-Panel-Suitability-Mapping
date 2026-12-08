@@ -11,7 +11,7 @@ this module's searching function to manipulate and retrieve solar suitability.
    - find_top_k_buildings
 
 """
-from src.data_acquisition import fetch_pdok_buildings
+from .data_acquisition import fetch_pdok_buildings
 import numpy as np
 import pandas as pd 
 import geopandas as gpd

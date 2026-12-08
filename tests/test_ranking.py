@@ -7,7 +7,7 @@ import pandas as pd
 import geopandas as gpd
 import numpy as np
 from shapely.geometry import Point, Polygon
-from src.ranking import (
+from solar_panel_suitability.ranking import (
     calculate_suitability_score,
     classify_building_suitability,
     rank_buildings,

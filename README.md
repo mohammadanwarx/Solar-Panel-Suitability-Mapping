@@ -83,17 +83,18 @@ Network graph visualization showing the KD-tree spatial indexing structure used 
 │   ├── solar.json                           # PVGIS solar irradiance grid
 │   └── gitkeep.txt                          # Keep directory in git
 │
-├── src/                         # Core implementation modules
-│   ├── __init__.py
-│   ├── data_acquisition.py     # WFS/REST API clients (PDOK BAG3D, PVGIS)
-│   ├── geometry.py             # Roof area, orientation, solar interpolation
-│   ├── solar.py                # Energy potential: E = A×H×η×(1-S)
-│   ├── shading.py              # Shadow analysis with RMS aggregation
-│   ├── spatial_search.py       # KD-tree, binary search, quicksort algorithms
-│   ├── ranking.py              # Suitability scoring and classification
-│   ├── visualization.py        # Maps, charts, and reports generation
-│   ├── api.py                  # REST API endpoints (optional)
-│   └── utils.py                # Helper functions
+├── src/
+│   └── solar_panel_suitability/ # The installable package (import solar_panel_suitability)
+│       ├── __init__.py
+│       ├── data_acquisition.py # WFS/REST API clients (PDOK BAG3D, PVGIS)
+│       ├── geometry.py         # Roof area, orientation, solar interpolation
+│       ├── solar.py            # Energy potential: E = A×H×η×(1-S)
+│       ├── shading.py          # Shadow analysis with RMS aggregation
+│       ├── spatial_search.py   # KD-tree, binary search, quicksort algorithms
+│       ├── ranking.py          # Suitability scoring and classification
+│       ├── visualization.py    # Maps, charts, and reports generation
+│       ├── api.py              # REST API endpoints (optional)
+│       └── utils.py            # Helper functions
 │
 ├── tests/                       # Automated unit tests (15+ tests)
 │   ├── __init__.py
@@ -131,9 +132,7 @@ Network graph visualization showing the KD-tree spatial indexing structure used 
 │   ├── api_documentation.md             # REST API documentation
 │   └── data_acquisition_guide.md        # Data source instructions
 │
-├── dist/                        # PyPI distribution packages
-│   ├── solar_panel_suitability-0.1.0-py3-none-any.whl  # Wheel package
-│   └── solar_panel_suitability-0.1.0.tar.gz            # Source distribution
+├── dist/                        # Built PyPI packages (output of `poetry build`)
 │
 ├── .git/                        # Git version control
 ├── .gitattributes              # GitHub language statistics configuration
@@ -158,17 +157,84 @@ Network graph visualization showing the KD-tree spatial indexing structure used 
 
 ## 🚀 Installation & Setup
 
-### Quick Install from PyPI
+Requires **Python 3.8+**. Using a virtual environment is recommended.
 
-The easiest way to install the package:
+### Option 1: Install from PyPI (use the library)
 
 ```bash
 pip install solar-panel-suitability
 ```
 
-This installs the package and all dependencies automatically. Perfect for using the library in your own projects.
+This installs the library and all its dependencies (geopandas, rasterio, shapely, folium, ...).
 
-📖 **[View on PyPI](https://pypi.org/project/solar-panel-suitability/)** | **[Installation Guide](https://pypi.org/project/solar-panel-suitability/#description)**
+> **Note:** the PyPI name uses dashes (`solar-panel-suitability`), but the Python import name uses underscores: `import solar_panel_suitability`.
+
+Check that it worked:
+
+```bash
+python -c "import solar_panel_suitability; print(solar_panel_suitability.__version__)"
+```
+
+📖 **[View on PyPI](https://pypi.org/project/solar-panel-suitability/)**
+
+### Option 2: Install from source (run the notebooks / develop)
+
+```bash
+git clone https://github.com/mohammadanwarx/Solar-panal-sutbaility-analysis.git
+cd Solar-panal-sutbaility-analysis
+
+# With pip (editable install: code changes apply without reinstalling)
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+pip install -e .
+pip install pytest jupyter      # for tests and notebooks
+
+# Or with Poetry (also installs dev tools)
+poetry install
+```
+
+The notebooks import `solar_panel_suitability`, so the package must be installed (step above) before you run them.
+
+### Using the library
+
+Each module is imported from the `solar_panel_suitability` package:
+
+```python
+from shapely.geometry import Polygon
+from solar_panel_suitability.geometry import calculate_roof_area, calculate_roof_orientation
+from solar_panel_suitability.solar import calculate_solar_potential
+from solar_panel_suitability.ranking import calculate_suitability_score, classify_building_suitability
+
+roof = Polygon([(0, 0), (20, 0), (20, 10), (0, 10)])   # footprint in metres (projected CRS)
+area = calculate_roof_area(roof)
+orientation = calculate_roof_orientation(roof)
+energy = calculate_solar_potential(area=area, irradiance=1000, efficiency=0.18, shading_factor=0.1)
+score = calculate_suitability_score(area, energy, shading_factor=0.1, orientation=orientation)
+
+print(f"{area:.0f} m2 | {energy:.0f} kWh/yr | score {score:.1f} | {classify_building_suitability(score)}")
+# 200 m2 | 32400 kWh/yr | score 61.9 | Good
+```
+
+Available modules:
+
+| Module | Main contents |
+|---|---|
+| `solar_panel_suitability.data_acquisition` | `fetch_pdok_buildings`, `PVGISPVCalcClient` |
+| `solar_panel_suitability.geometry` | `calculate_roof_area`, `calculate_roof_orientation`, `interpolate_solar_at_buildings` |
+| `solar_panel_suitability.solar` | `calculate_solar_potential`, `calculate_roi`, `calculate_payback_period` |
+| `solar_panel_suitability.shading` | `calculate_shading_factor`, `find_nearby_buildings` |
+| `solar_panel_suitability.spatial_search` | `SpatialIndex` (KD-tree), `binary_search_building_by_score`, `find_top_k_buildings` |
+| `solar_panel_suitability.ranking` | `calculate_suitability_score`, `rank_buildings`, `get_priority_list` |
+| `solar_panel_suitability.visualization` | Maps, charts, `generate_summary_report` |
+
+### REST API
+
+Installing the package also adds a `solar-api` command, which starts the Flask API on `http://localhost:5000/`. It loads results from a `data/` folder in the current directory. See [docs/api_documentation.md](docs/api_documentation.md).
+
+```bash
+solar-api
+```
 
 ---
 
@@ -217,28 +283,21 @@ jupyter notebook
 
 ### Using Python Scripts
 
-The project is primarily designed to be used through Jupyter notebooks for interactive exploration and visualization. Individual modules can be imported and used in custom scripts:
+The modules can also be used in your own scripts (see [Using the library](#using-the-library)). For example, to download real building footprints for an area of Amsterdam:
 
 ```python
-# Example: Import and use modules
-from src.data_acquisition import fetch_pdok_buildings, PVGISClient
-from src.geometry import calculate_roof_area, calculate_roof_orientation
-from src.solar import calculate_solar_potential
-from src.shading import calculate_shading_factor
-from src.ranking import calculate_suitability_score, rank_buildings
+from solar_panel_suitability.data_acquisition import fetch_pdok_buildings
 
-# Fetch buildings
-buildings = fetch_pdok_buildings(bbox=(4.85, 52.35, 4.95, 52.40))
-
-# Calculate metrics
-# ... your custom workflow
+# bbox in WGS84: (min_lon, min_lat, max_lon, max_lat)
+buildings = fetch_pdok_buildings((4.89, 52.37, 4.90, 52.375), output_path="buildings.geojson")
+print(len(buildings), "buildings")
 ```
 
-**Run Tests:**
+**Run Tests** (from a source install):
 ```bash
-pytest tests/ -v                            # Run all tests
-pytest tests/ --cov=src                     # With coverage report
-pytest tests/test_geometry.py -v            # Specific test file
+pytest tests/ -v                                         # Run all tests
+pytest tests/ --cov=solar_panel_suitability              # With coverage report
+pytest tests/test_geometry.py -v                         # Specific test file
 ```
 
 ---

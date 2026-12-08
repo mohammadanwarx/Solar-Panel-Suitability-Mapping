@@ -47,7 +47,7 @@ The module uses **SciPy's `griddata`** for spatial interpolation:
 
 ### Basic Usage
 ```python
-from src.data_acquisition import fetch_pdok_buildings
+from solar_panel_suitability.data_acquisition import fetch_pdok_buildings
 
 # Amsterdam area (WGS84)
 bbox = (4.8, 52.3, 5.0, 52.5)  # (min_lon, min_lat, max_lon, max_lat)
@@ -64,8 +64,8 @@ print(f"Fetched {len(buildings)} buildings")
 
 ### Step-by-Step with Solar Interpolation
 ```python
-from src.data_acquisition import fetch_pdok_buildings, fetch_pvgis_solar
-from src.geometry import interpolate_solar_at_point
+from solar_panel_suitability.data_acquisition import fetch_pdok_buildings, fetch_pvgis_solar
+from solar_panel_suitability.geometry import interpolate_solar_at_point
 import numpy as np
 import geopandas as gpd
 

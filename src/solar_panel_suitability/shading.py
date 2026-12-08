@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 from typing import List, Tuple
 
 try:
-    from src.spatial_search import SpatialIndex
+    from .spatial_search import SpatialIndex
 except ModuleNotFoundError:
     from spatial_search import SpatialIndex
 
@@ -217,7 +217,7 @@ if __name__ == "__main__":
     
     # Save results
     buildings_gdf.to_file("data/buildings_with_shading.json", driver="GeoJSON")
-    print(f"✓ Shading analysis complete! Saved to data/buildings_with_shading.json")
+    print(f"[OK] Shading analysis complete! Saved to data/buildings_with_shading.json")
     
     print(f"\nShading Statistics:")
     print(f"  Mean shading factor: {np.mean(shading_factors):.3f}")
@@ -265,10 +265,10 @@ if __name__ == "__main__":
     
     # Save results
     buildings_gdf.to_file("data/test_buildings_with_shading.json", driver="GeoJSON")
-    print(f"✓ Shading analysis complete! Saved to data/test_buildings_with_shading.json")
+    print(f"[OK] Shading analysis complete! Saved to data/test_buildings_with_shading.json")
     
     print(f"\nShading Statistics:")
     print(f"  Mean shading factor: {np.mean(shading_factors):.3f}")
     print(f"  Buildings with shading > 0.3: {sum(s > 0.3 for s in shading_factors)}")
     
-    print("\n✓ Test data shading analysis complete!")
+    print("\n[OK] Test data shading analysis complete!")

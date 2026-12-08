@@ -176,7 +176,7 @@ if __name__ == "__main__":
     
     # Save results
     buildings_gdf.to_file("data/buildings_with_solar_analysis.json", driver="GeoJSON")
-    print(f"✓ Solar analysis complete! Saved to data/buildings_with_solar_analysis.json")
+    print(f"[OK] Solar analysis complete! Saved to data/buildings_with_solar_analysis.json")
     
     print(f"\nSolar Energy Statistics:")
     print(f"  Total potential: {buildings_gdf['solar_potential_kwh'].sum():,.0f} kWh/year")
@@ -227,11 +227,11 @@ if __name__ == "__main__":
     
     # Save results
     buildings_gdf.to_file("data/test_buildings_with_solar_analysis.json", driver="GeoJSON")
-    print(f"✓ Solar analysis complete! Saved to data/test_buildings_with_solar_analysis.json")
+    print(f"[OK] Solar analysis complete! Saved to data/test_buildings_with_solar_analysis.json")
     
     print(f"\nSolar Energy Statistics:")
     print(f"  Total potential: {buildings_gdf['solar_potential_kwh'].sum():,.0f} kWh/year")
     print(f"  Average per building: {buildings_gdf['solar_potential_kwh'].mean():,.0f} kWh/year")
     print(f"  Average payback: {buildings_gdf['payback_period_years'].median():.1f} years")
     
-    print("\n✓ Test data solar analysis complete!")
+    print("\n[OK] Test data solar analysis complete!")

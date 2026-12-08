@@ -170,12 +170,12 @@ if __name__ == "__main__":
     
     # Save ranked results
     ranked_buildings.to_file("data/ranked_buildings.json", driver="GeoJSON")
-    print(f"✓ Ranked {len(ranked_buildings)} buildings saved to data/ranked_buildings.json")
+    print(f"[OK] Ranked {len(ranked_buildings)} buildings saved to data/ranked_buildings.json")
     
     # Get top priority buildings
     top_buildings = get_priority_list(ranked_buildings, top_n=100)
     top_buildings.to_file("data/top_100_buildings.json", driver="GeoJSON")
-    print(f"✓ Top 100 buildings saved to data/top_100_buildings.json")
+    print(f"[OK] Top 100 buildings saved to data/top_100_buildings.json")
     
     print(f"\nTop 5 Buildings:")
     for idx, row in top_buildings.head(5).iterrows():
@@ -210,15 +210,15 @@ if __name__ == "__main__":
     
     # Save ranked results
     ranked_buildings.to_file("data/ranked_test_buildings.json", driver="GeoJSON")
-    print(f"✓ Ranked {len(ranked_buildings)} buildings saved to data/ranked_test_buildings.json")
+    print(f"[OK] Ranked {len(ranked_buildings)} buildings saved to data/ranked_test_buildings.json")
     
     # Get top priority buildings
     top_buildings = get_priority_list(ranked_buildings, top_n=20)
     top_buildings.to_file("data/top_20_test_buildings.json", driver="GeoJSON")
-    print(f"✓ Top 20 buildings saved to data/top_20_test_buildings.json")
+    print(f"[OK] Top 20 buildings saved to data/top_20_test_buildings.json")
     
     print(f"\nTop 5 Buildings:")
     for idx, row in top_buildings.head(5).iterrows():
         print(f"  Rank {row['rank']}: Score {row['suitability_score']:.2f}")
     
-    print("\n✓ Test data ranking complete!")
+    print("\n[OK] Test data ranking complete!")
